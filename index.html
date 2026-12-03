@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Il Giardino</title>
+<meta name="description" content="Il Giardino: un erbario interattivo di forme e significati, con un atelier per comporre il proprio mazzo di fiori.">
+<link rel="preload" href="assets/img/home.jpg" as="image">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="grain"></div>
+<div class="cursor" id="cur"></div>
+
+<!-- INTRO -->
+<section id="intro" aria-label="Ingresso al giardino">
+  <div class="fallback"></div>
+  <canvas id="gl"></canvas>
+  <button id="explore" class="glass" aria-label="Scopri il giardino"><span>Scopri il</span><span>giardino</span></button>
+</section>
+
+<!-- ERBARIO -->
+<section id="book" aria-label="Erbario">
+  <div id="scroller"></div>
+  <canvas id="bookgl"></canvas>
+  <button class="brand" data-home>Il Giardino</button>
+  <div class="topr">
+    <button class="ibtn glass" data-go="0" title="Indice" aria-label="Indice"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+    <button class="ibtn glass" data-studio title="Crea la tua composizione" aria-label="Crea la tua composizione"><svg viewBox="0 0 24 24"><path d="M12 21v-8M12 13c-3 0-5-2-5-5 3 0 5 2 5 5zm0 0c3 0 5-2 5-5-3 0-5 2-5 5zM12 13V6m0 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></button>
+  </div>
+  <nav class="bnav" aria-label="Scorri i fiori">
+    <button class="ibtn glass" id="prev" aria-label="Fiore precedente"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="dots glass" id="dots"></div>
+    <button class="ibtn glass" id="next" aria-label="Fiore successivo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </nav>
+</section>
+<img id="peek" alt="">
+<div id="fade"></div>
+<!-- ATELIER -->
+<section id="studio" aria-label="Atelier: componi il tuo mazzo">
+  <button class="brand" data-book style="position:absolute">Il Giardino</button>
+  <div class="tray" id="tray"><p>I fiori</p></div>
+  <div class="canvaswrap" id="wrap">
+    <canvas id="cv"></canvas>
+    <div class="modes glass" id="modes">
+      <button data-m="disponi" class="on"><svg viewBox="0 0 24 24"><path d="M5 3l6 16 2-7 7-2z"/></svg><span>Disponi</span></button>
+      <button data-m="pennello"><svg viewBox="0 0 24 24"><path d="M18 3l3 3-9 9-3-3zM9 12c-3 0-5 2-5 5 0 1-1 2-2 2 2 2 7 2 9-1 1-2 1-3 1-3"/></svg><span>Pennello</span></button>
+      <button data-m="ripeti"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Ripeti</span></button>
+      <button data-m="specchio"><svg viewBox="0 0 24 24"><path d="M12 2v20M9 6L4 12l5 6zM15 6l5 6-5 6z"/></svg><span>Specchio</span></button>
+    </div>
+    <div class="tip" id="tip"></div>
+  </div>
+  <aside class="panel" id="panel">
+    <div class="grp on" data-g="disponi">
+      <h4>Disponi</h4>
+      <small>Clicca un fiore a sinistra per aggiungerlo, oppure trascinalo sulla tela. Trascina per spostare, usa il cerchio per ruotare e scalare, rotellina per ingrandire.</small>
+      <div class="acts">
+        <button id="aDup"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>Duplica</button>
+        <button id="aFlip"><svg viewBox="0 0 24 24"><path d="M12 3v18M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>Rifletti</button>
+        <button id="aFront"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Davanti</button>
+        <button id="aDel"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>Elimina</button>
+      </div>
+    </div>
+    <div class="grp" data-g="pennello">
+      <h4>Pennello di fiori</h4>
+      <small>Seleziona uno o più fiori a sinistra: il pennello li ripete lungo il tuo gesto.</small>
+      <label>Dimensione <output id="oSize">140</output><input type="range" id="bSize" min="30" max="420" value="140"></label>
+      <label>Densità <output id="oGap">55%</output><input type="range" id="bGap" min="12" max="120" value="55"></label>
+      <label>Variazione <output id="oJit">35%</output><input type="range" id="bJit" min="0" max="80" value="35"></label>
+      <div><h4>Orientamento</h4><div class="seg" id="bRot"><button data-v="dritto" class="on">Dritto</button><button data-v="tratto">Segue</button><button data-v="caso">Casuale</button></div></div>
+      <div class="seg" id="bTool"><button data-v="fiori" class="on">Fiori</button><button data-v="gomma">Gomma</button></div>
+    </div>
+    <div class="grp" data-g="ripeti">
+      <h4>Ripetizione</h4>
+      <small>La composizione diventa una trama di vignette. Puoi continuare a dipingere: ogni gesto si ripete in tutte.</small>
+      <label>Colonne <output id="oCols">4</output><input type="range" id="rCols" min="2" max="10" value="4"></label>
+      <label>Spazio <output id="oRGap">6</output><input type="range" id="rGap" min="0" max="40" value="6"></label>
+      <div class="seg" id="rOpts"><button data-v="alt" class="on">Alterna</button><button data-v="half">Sfalsa</button><button data-v="frame">Cornice</button></div>
+    </div>
+    <div class="grp" data-g="specchio">
+      <h4>Specchio</h4>
+      <small>Come la soglia del giardino: la composizione si riflette. Con 4 lati si specchia la parte in basso a sinistra, così il mazzo diventa un caleidoscopio.</small>
+      <div class="seg" id="mAx"><button data-v="2" class="on">2 lati</button><button data-v="4">4 lati</button></div>
+    </div>
+    <div>
+      <h4>Composizione</h4>
+      <div class="acts">
+        <button id="aBouq"><svg viewBox="0 0 24 24"><path d="M12 22l-5-9M12 22l5-9M12 22V10"/><circle cx="7" cy="9" r="3"/><circle cx="17" cy="9" r="3"/><circle cx="12" cy="6" r="3"/></svg>Mazzo</button>
+        <button id="aSep"><svg viewBox="0 0 24 24"><path d="M4 12h4M16 12h4M12 4v4M12 16v4"/><circle cx="12" cy="12" r="2"/></svg>Separa</button>
+        <button id="aMix"><svg viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l10-10h4"/></svg>Mescola</button>
+        <button id="aUndo"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Annulla</button>
+        <button id="aClear"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>Svuota</button>
+        <button id="aDraw"><svg viewBox="0 0 24 24"><path d="M5 19c4-1 6-5 6-9s3-6 8-6"/></svg>Fissa</button>
+        <button class="wide" id="aSave">Salva la composizione</button>
+      </div>
+    </div>
+    <div><h4>Fondo</h4><div class="sw" id="bg"><button data-c="#000000" class="on" style="background:#000" aria-label="Nero"></button><button data-c="#f3ece6" style="background:#f3ece6" aria-label="Avorio"></button><button data-c="#3d0a1e" style="background:#3d0a1e" aria-label="Vinaccia"></button><button data-c="#c9d8c0" style="background:#c9d8c0" aria-label="Salvia"></button></div></div>
+  </aside>
+</section>
+<div id="modal"><div class="box"><img id="mImg" alt="La tua composizione"><p>Tieni premuto o clic destro sull'immagine per salvarla.</p><div class="cta" style="justify-content:center"><button class="pill glass" id="mCopy">Copia immagine</button><button class="pill glass" id="mClose">Chiudi</button></div></div></div>
+<script src="js/main.js"></script>
+</body>
+</html>
